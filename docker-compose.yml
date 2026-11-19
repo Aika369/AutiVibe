@@ -1,0 +1,35 @@
+# Local production-like stack: app + PostgreSQL.
+#   docker compose up --build
+# For a real deployment, run both on Kazakhstan-hosted infrastructure and
+# replace every value marked change-me.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: autivibe
+      POSTGRES_PASSWORD: change-me
+      POSTGRES_DB: autivibe
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autivibe"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://autivibe:change-me@db:5432/autivibe
+      DATA_RESIDENCY: kz
+      REQUIRE_REVIEWED_CONTENT: "1"
+      AI_PROVIDER: mock
+      AI_RESIDENCY: kz
+      # Public demo with fictional data instead? Set AUTIVIBE_DEMO_DEPLOYMENT: "1"
+
+volumes:
+  pgdata:
