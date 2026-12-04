@@ -20,6 +20,7 @@ import {
   users,
   childCaregivers,
   type Domain,
+  type PyramidLevelId,
   type IncidentKind,
   type Locale,
 } from "@/db/schema";
@@ -28,6 +29,7 @@ import { audit } from "@/lib/audit";
 import { config } from "@/lib/config";
 import { inviteCode, newId } from "@/lib/ids";
 import { getActivity } from "@/content/activities";
+import { PYRAMID_LEVEL_IDS } from "@/content/pyramid";
 import { draftHomePlan } from "@/ai/features/draft-plan";
 import { computePracticeFacts, summariseProgress } from "@/ai/features/summary";
 import { redact } from "@/ai/redact";
@@ -96,7 +98,9 @@ export async function addGoal(formData: FormData): Promise<void> {
   const domain = String(formData.get("domain")) as Domain;
   const title = str(formData, "title", 200);
   if (!DOMAINS.includes(domain) || title.length < 3) redirect(`/workspace/children/${childId}#goals`);
-  await db.insert(goals).values({ id: newId(), childId, createdBy: viewer.user.id, domain, title, successLooksLike: str(formData, "success", 300) || null });
+  const levelRaw = String(formData.get("pyramidLevel") ?? "");
+  const pyramidLevel = PYRAMID_LEVEL_IDS.includes(levelRaw as PyramidLevelId) ? (levelRaw as PyramidLevelId) : null;
+  await db.insert(goals).values({ id: newId(), childId, createdBy: viewer.user.id, domain, pyramidLevel, title, successLooksLike: str(formData, "success", 300) || null });
   revalidatePath(`/workspace/children/${childId}`);
   redirect(`/workspace/children/${childId}#goals`);
 }

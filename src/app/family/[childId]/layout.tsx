@@ -23,6 +23,7 @@ export default async function FamilyChildLayout({ children, params }: { children
             { href: base, label: tr("nav.family") },
             { href: `${base}/messages`, label: tr("family.messages") },
             { href: `${base}/questions`, label: tr("family.questions") },
+            { href: `${base}/stickers`, label: tr("st.tab") },
             { href: `${base}/people`, label: tr("family.people") },
             { href: `${base}/consent`, label: tr("consent.title") },
           ]}

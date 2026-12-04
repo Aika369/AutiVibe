@@ -5,6 +5,11 @@ Everything a family reads about what to do with their child is **content**, and 
 ## What counts as content
 
 - `src/content/activities.ts` — home activities (title, why, steps, materials, "if it's hard"), RU/KK/EN.
+- `src/content/activities-movement.ts` — movement and sensory activities. **Reviewer: an occupational therapist or adapted-PE specialist**, checking the safety rules (swinging, obstacle courses, heavy work).
+- `src/content/pyramid.ts` — Pyramid of learning levels. Check the level order and names against the 2020 diagram (Solovyova / Aut Fitness) and that the caveat stays; ask for written permission if the diagram itself is ever reproduced.
+- Each activity's `level` — the specialist reviewer confirms the level.
+- `src/content/daily-words.ts` — daily words of support. Review with parents and autistic advisors (no pity, no "cure", no toxic positivity).
+- `src/content/community-groups.ts` and the community rules (`src/app/community/rules-text.tsx`) — legal review.
 - `src/content/pathway.ts` — the family guide stages, with sources.
 - The consent texts and data promise (`src/lib/i18n.ts`, `src/app/data-promise/page.tsx`).
 

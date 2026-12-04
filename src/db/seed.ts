@@ -11,6 +11,7 @@ import * as s from "./schema";
 import { newId } from "@/lib/ids";
 import { CONSENT_TEXT_VERSION } from "@/lib/consent";
 import { audit } from "@/lib/audit";
+import { seedCommunity } from "./seed-community";
 
 const DAY = 86_400_000;
 
@@ -205,10 +206,11 @@ export async function seedDemo(db: Db, now = new Date()): Promise<void> {
     { name: "Әли", birthYear: now.getFullYear() - 5, lang: "kk", joinedDaysAgo: null, lead: DEMO_IDS.specialist2, engagement: steady(0), strengths: "" },
   ];
 
-  const planSets: Record<string, { domain: s.Domain; goal: string; success: string; slugs: string[] }[]> = {
+  const planSets: Record<string, { domain: s.Domain; goal: string; success: string; slugs: string[]; level?: s.PyramidLevelId }[]> = {
     a: [
-      { domain: "communication", goal: "Просить желаемое любым способом: жест, звук, слово", success: "Сам инициирует просьбу хотя бы 3 раза в день", slugs: ["offer-two-choices", "pause-and-wait"] },
-      { domain: "joint_attention", goal: "Разделять внимание со взрослым во время игры", success: "Смотрит на взрослого, чтобы продолжить игру", slugs: ["copy-my-child"] },
+      { domain: "communication", goal: "Просить желаемое любым способом: жест, звук, слово", success: "Сам инициирует просьбу хотя бы 3 раза в день", slugs: ["offer-two-choices", "pause-and-wait"], level: "cognition" },
+      { domain: "joint_attention", goal: "Разделять внимание со взрослым во время игры", success: "Смотрит на взрослого, чтобы продолжить игру", slugs: ["copy-my-child"], level: "perceptual_motor" },
+      { domain: "motor", goal: "Чувствовать своё тело и уверенно двигаться", success: "С удовольствием проходит «звериную» дорожку", slugs: ["animal-walks"], level: "sensorimotor" },
     ],
     b: [
       { domain: "daily_living", goal: "Самостоятельно мыть руки", success: "Выполняет последние два шага без помощи", slugs: ["handwashing-last-step-first"] },
@@ -296,6 +298,7 @@ export async function seedDemo(db: Db, now = new Date()): Promise<void> {
       childId,
       createdBy: p.lead,
       domain: g.domain,
+      pyramidLevel: g.level ?? null,
       title: g.goal,
       successLooksLike: g.success,
       createdAt: activatedAt,
@@ -407,6 +410,8 @@ export async function seedDemo(db: Db, now = new Date()): Promise<void> {
       createdAt: ago(1, 14),
     },
   ]);
+
+  await seedCommunity(db, { parent: DEMO_IDS.parent, parent2: DEMO_IDS.parent2, specialist: DEMO_IDS.specialist, psychologist: DEMO_IDS.psychologist, admin: DEMO_IDS.admin }, now);
 
   await audit(db, DEMO_IDS.admin, "demo.seeded", "system", null, { children: profiles.length });
 }

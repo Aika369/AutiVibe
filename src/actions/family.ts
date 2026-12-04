@@ -13,6 +13,8 @@ import { prepareQuestions } from "@/ai/features/questions";
 import { screenInput } from "@/ai/guardrails";
 import { redact } from "@/ai/redact";
 import { t } from "@/lib/i18n";
+import { loadBadges } from "@/lib/family-data";
+import { newlyEarned } from "@/lib/badges";
 
 const RELATIONS = new Set(["mother", "father", "grandparent", "guardian", "nanny", "other"]);
 const LEGAL_RELATIONS = new Set(["mother", "father", "guardian"]);
@@ -89,9 +91,12 @@ export async function logActivity(formData: FormData): Promise<void> {
       summary: redact(note, { child: child.displayName, people: [viewer.user.name] }).text.slice(0, 400),
     });
   }
+  const before = await loadBadges(db, childId);
   await db.insert(activityLogs).values({ id: newId(), planItemId, childId, loggedBy: viewer.user.id, howItWent: how, note });
+  const earned = newlyEarned(before, await loadBadges(db, childId));
   revalidatePath(`/family/${childId}`);
-  redirect(`/family/${childId}?logged=${planItemId}${help ? "&help=1" : ""}#item-${planItemId}`);
+  const badge = earned[0] ? `&badge=${earned[0]}` : "";
+  redirect(`/family/${childId}?logged=${planItemId}${badge}${help ? "&help=1" : ""}#${earned[0] ? "milestones" : `item-${planItemId}`}`);
 }
 
 export async function sendFamilyMessage(formData: FormData): Promise<void> {

@@ -5,6 +5,10 @@ import { addGoal, makeSummary, reportConcern, saveNoteAndDraftPlan, savePlan, se
 import { getActivity, usableActivities } from "@/content/activities";
 import type { PracticeFacts } from "@/ai/features/summary";
 import { Provenance } from "@/components/bits";
+import { PyramidView } from "@/components/pyramid";
+import { PYRAMID } from "@/content/pyramid";
+import type { Activity } from "@/content/activities";
+import type { PyramidLevelId } from "@/db/schema";
 import { Thread } from "@/components/thread";
 import { requireSpecialist, specialistChild } from "@/lib/access";
 import { activeConsents, CONSENT_PURPOSES } from "@/lib/consent";
@@ -62,6 +66,20 @@ export default async function ChildRecord({
   const summary = latestSummary[0];
   const facts = summary?.facts as PracticeFacts | undefined;
   const library = usableActivities(config.requireReviewedContent);
+  const levelsTopDown = [...PYRAMID].sort((a, b) => b.order - a.order).filter((l) => l.homeActivities);
+  /** Activity options grouped by pyramid level, top level first. */
+  const grouped = (list: Activity[]) =>
+    levelsTopDown.map((l) => (
+      <optgroup key={l.id} label={l.title[locale]}>
+        {list.filter((x) => x.level === l.id).map((x) => <option key={x.slug} value={x.slug}>{x.title[locale]}</option>)}
+      </optgroup>
+    ));
+  const planForPyramid = draftItems.length ? draftItems : sentItems;
+  const levelCounts: Partial<Record<PyramidLevelId, number>> = {};
+  for (const i of planForPyramid) {
+    const lv = getActivity(i.activitySlug)?.level;
+    if (lv) levelCounts[lv] = (levelCounts[lv] ?? 0) + 1;
+  }
   const activeGoals = goalRows.filter((g) => g.status === "active");
   const reasonText = sp.reason ? tr(`ai.reason.${sp.reason}` as MessageKey) : null;
 
@@ -161,11 +179,11 @@ export default async function ChildRecord({
                   const a = getActivity(item.activitySlug);
                   return (
                     <fieldset key={item.id} className="stack" style={{ border: "1px solid var(--line)", borderRadius: 6, padding: 14, margin: 0 }}>
-                      <legend className="label" style={{ padding: "0 6px" }}>{idx + 1} · {a ? tr(`domain.${a.domain}` as MessageKey) : ""}</legend>
+                      <legend className="label" style={{ padding: "0 6px" }}>{idx + 1} · {a ? `${tr(`domain.${a.domain}` as MessageKey)} · ${tr(`level.${a.level}` as MessageKey)}` : ""}</legend>
                       <label className="field">
                         {tr("child.plan.activity")}
                         <select name={`slug_${item.id}`} defaultValue={item.activitySlug}>
-                          {library.map((x) => <option key={x.slug} value={x.slug}>{x.title[locale]}</option>)}
+                          {grouped(library)}
                         </select>
                       </label>
                       {a && <p className="small muted">{a.why[locale]}</p>}
@@ -197,7 +215,7 @@ export default async function ChildRecord({
                   {tr("child.plan.add")}
                   <select name="add_slug" defaultValue="">
                     <option value="">—</option>
-                    {library.filter((x) => !draftItems.some((i) => i.activitySlug === x.slug)).map((x) => <option key={x.slug} value={x.slug}>{x.title[locale]}</option>)}
+                    {grouped(library.filter((x) => !draftItems.some((i) => i.activitySlug === x.slug)))}
                   </select>
                 </label>
 
@@ -233,6 +251,12 @@ export default async function ChildRecord({
 
         {/* ── Right: context ── */}
         <aside className="stack-lg">
+          {planForPyramid.length > 0 && (
+            <section className="panel stack">
+              <h3>{tr(draftItems.length ? "pyramid.where_draft" : "pyramid.where")}</h3>
+              <PyramidView locale={locale} counts={levelCounts} />
+            </section>
+          )}
           <section className="panel stack">
             <h3>{tr("child.about")}</h3>
             {child.strengths ? <p className="small">{child.strengths}</p> : <p className="small muted">—</p>}
@@ -256,7 +280,7 @@ export default async function ChildRecord({
                       <button className="btn ghost small" type="submit">{tr("common.save")}</button>
                     </form>
                   </div>
-                  <span className="label">{tr(`domain.${g.domain}` as MessageKey)}</span>
+                  <span className="label">{tr(`domain.${g.domain}` as MessageKey)}{g.pyramidLevel ? ` · ${tr(`level.${g.pyramidLevel}` as MessageKey)}` : ""}</span>
                   {g.successLooksLike && <span className="small muted">{g.successLooksLike}</span>}
                 </li>
               ))}
@@ -267,6 +291,12 @@ export default async function ChildRecord({
                 <input type="hidden" name="childId" value={child.id} />
                 <label className="field">{tr("child.domain")}
                   <select name="domain">{DOMAINS.map((d) => <option key={d} value={d}>{tr(`domain.${d}` as MessageKey)}</option>)}</select>
+                </label>
+                <label className="field">{tr("pyramid.goal_level")}
+                  <select name="pyramidLevel" defaultValue="">
+                    <option value="">—</option>
+                    {[...PYRAMID].sort((a, b) => b.order - a.order).map((l) => <option key={l.id} value={l.id}>{l.title[locale]}</option>)}
+                  </select>
                 </label>
                 <label className="field">{tr("child.goal_title")}<input type="text" name="title" required minLength={3} maxLength={200} /></label>
                 <label className="field">{tr("child.goal_success")}<input type="text" name="success" maxLength={300} /></label>

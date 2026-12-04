@@ -15,6 +15,7 @@ export function Shell({ viewer, locale, children }: { viewer: Viewer | null; loc
   if (viewer?.isCaregiver) links.push({ href: "/family", label: tr("nav.family") });
   if (viewer?.memberships.some((m) => m.role === "director")) links.push({ href: "/centre", label: tr("nav.centre") });
   if (viewer?.isPlatformAdmin) links.push({ href: "/admin", label: tr("nav.admin") });
+  if (viewer) links.push({ href: "/community", label: tr("nav.community") });
   links.push({ href: "/guide", label: tr("nav.guide") }, { href: "/directory", label: tr("nav.directory") }, { href: "/data-promise", label: tr("nav.data") });
 
   return (

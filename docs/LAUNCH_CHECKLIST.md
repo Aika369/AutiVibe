@@ -7,6 +7,9 @@ Nothing below is optional for real families.
 - [ ] Safeguarding lead appointed; on-call rota for `risk_of_harm` incidents
 - [ ] Data protection officer appointed
 - [ ] Two autistic adult advisors engaged and paid
+- [ ] Community moderators (RU and KK) hired and trained; moderation response target (e.g. held posts within 12 hours)
+- [ ] Specialists answering in the community briefed: general information only, no advice about a specific child
+- [ ] Mentor selection criteria and a mentor code of conduct
 
 ## Legal
 - [ ] Written opinion from Kazakh counsel on the 14 questions in COMPLIANCE.md
@@ -21,6 +24,8 @@ Nothing below is optional for real families.
 - [ ] Every guide stage reviewed by a lawyer; sources re-dated
 - [ ] Native Kazakh review of all interface and content strings
 - [ ] Helpline numbers confirmed by the safeguarding lead
+- [ ] Movement activities reviewed by an OT / adapted-PE specialist; pyramid levels checked
+- [ ] Community rules and private-message policy reviewed by counsel; daily words reviewed with parents
 
 ## Infrastructure
 - [ ] Kazakhstan-hosted PostgreSQL with encryption at rest and backups (in Kazakhstan)

@@ -1,4 +1,5 @@
 import { saveSettings } from "@/actions/auth";
+import { setDailyWord } from "@/actions/wellbeing";
 import { requireViewer } from "@/lib/access";
 import { translator, type MessageKey } from "@/lib/i18n";
 
@@ -18,6 +19,12 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           </select>
         </label>
         <div className="form-actions"><button className="btn" type="submit">{tr("settings.save")}</button></div>
+      </form>
+      <form action={setDailyWord} className="panel spread">
+        <input type="hidden" name="on" value={viewer.user.showDailyWord ? "0" : "1"} />
+        <input type="hidden" name="back" value="/settings?saved=1" />
+        <span>{tr("dw.setting")}: <strong>{viewer.user.showDailyWord ? tr("common.yes") : tr("common.no")}</strong></span>
+        <button className="btn secondary small" type="submit">{viewer.user.showDailyWord ? tr("dw.turn_off") : tr("dw.turn_on")}</button>
       </form>
       <p className="small muted">{viewer.user.email ?? viewer.user.phone}</p>
     </div>

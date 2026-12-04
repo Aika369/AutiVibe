@@ -17,7 +17,9 @@ AutiVibe is a care-continuity platform for Kazakhstan, built around the recommen
 | **Family** (phone-first, Kazakh / Russian / English) | This week's plan in plain language, each activity with steps and an "if it's hard" option. Logs a try in two taps (*went well / mixed / hard*). Messages the specialist. **"Prepare my questions"** turns a worry into questions for the next appointment. Invites a grandparent or nanny. Controls every consent. |
 | **Centre director** | Engagement metrics against pilot targets (activation, weekly engagement, 4- and 12-week retention, response time), seats and invoice estimate, team verification status, how often specialists accept / edit / discard AI drafts. **Never** sees an individual child's record. |
 | **Platform team** | Verification queue for organisations and specialists (psychologists are checked against the state register), safety incidents, redacted AI log, content review status. **Never** sees a child's record. |
-| **Anyone** | A stage-by-stage guide for families (first questions → PMPK conclusion → school → growing up) with dated sources, a grounded "ask the guide" box, and a directory of verified organisations that says exactly what was checked. |
+| **Parents together** | A moderated **community**: groups by topic, child's age and city; questions answered by **verified specialists**; stories from **peer parent mentors**; private messages between parents (request first, block and report). Contacts are masked and posts about unproven treatments, "cures" or doses wait for a moderator. |
+| **Family, for themselves** | Gentle, family-only **milestones** ("our steps") and a **sticker chart** for the child — never lost, never compared. A private **wellbeing check-in** and an optional **daily word of support**. |
+| **Anyone** | A stage-by-stage guide for families (first questions → PMPK conclusion → school → growing up) with dated sources, a grounded "ask the guide" box, the **Pyramid of learning** (how senses and movement connect to everyday skills; every activity is placed on a level), and a directory of verified organisations that says exactly what was checked. |
 
 ## AI-native — inside hard limits
 
@@ -60,11 +62,11 @@ Open http://localhost:3000, click **Sign in**, and use a **demo persona**:
 
 | Persona | Shows |
 |---|---|
-| Centre speech therapist (Мадина) | Caseload → open **Арман** → write a session note → draft plan → approve |
-| Arman's mother (Сауле) | Phone view of the week's plan, logging, questions, consents |
+| Centre speech therapist (Мадина) | Caseload → open **Арман** → write a session note → draft plan → approve; **answer parents' questions** in the community |
+| Arman's mother (Сауле) | Phone view of the week's plan, logging, milestones and stickers, questions, consents, **community and private messages**, wellbeing |
 | Arman's father (Бауыржан) | The same, in Kazakh |
 | Centre director (Гульнара) | Metrics dashboard |
-| Platform team (Дана) | Verification, safety, AI log, content |
+| Platform team (Дана) | Verification, safety, **community moderation**, AI log, content |
 | Psychologist (Жанар) | Blocked until register entry verified |
 
 Real sign-in uses a six-digit code; in development the code is printed in the terminal.
@@ -76,7 +78,7 @@ Reset the demo data: `npm run db:reset` and restart.
 | Command | |
 |---|---|
 | `npm run dev` | Development server with demo data |
-| `npm test` | Unit tests + AI red-team evals (61 tests) |
+| `npm test` | Unit tests + AI red-team evals |
 | `npm run evals` | Only the guardrail red-team suite |
 | `npm run typecheck` | TypeScript |
 | `npm run build` | Production build |
@@ -107,10 +109,10 @@ A real deployment must run on infrastructure in Kazakhstan. For a public demo wi
 
 ```
 src/
-  app/            Pages (Next.js App Router): public, family/, workspace/, centre/, admin/
+  app/            Pages (Next.js App Router): public, family/, workspace/, centre/, admin/, community/, wellbeing/
   actions/        Server actions — every one re-checks authorisation
   ai/             Pipeline, guardrails, redaction, providers, features/
-  content/        Activity library and family guide (RU/KK/EN) with review records
+  content/        Activity library, pyramid, community groups, daily words, family guide (RU/KK/EN)
   db/             Schema, client (PostgreSQL or embedded), demo seed
   lib/            Access control, consent, sessions, metrics, i18n, config
 evals/            Red-team cases for the guardrails
@@ -123,6 +125,7 @@ drizzle/          SQL migrations
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [AI safety policy](docs/AI_SAFETY.md)
+- [Community, gamification, wellbeing and the pyramid](docs/COMMUNITY.md)
 - [Compliance (Kazakhstan)](docs/COMPLIANCE.md)
 - [Content review](docs/CONTENT_REVIEW.md)
 - [90-day validation & metrics](docs/VALIDATION.md)

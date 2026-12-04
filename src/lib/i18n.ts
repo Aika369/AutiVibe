@@ -11,6 +11,7 @@
  *  - the AI is a "writing assistant", never a therapist.
  */
 import type { Locale } from "@/db/schema";
+import { FEATURE_STRINGS } from "./i18n-features";
 
 type Entry = Record<Locale, string>;
 
@@ -406,10 +407,13 @@ const D = {
   "istatus.resolved": { ru: "Закрыт", kk: "Жабық", en: "Resolved" },
 } satisfies Record<string, Entry>;
 
-export type MessageKey = keyof typeof D;
+const ALL = { ...D, ...(FEATURE_STRINGS satisfies Record<string, Entry>) };
+
+export type MessageKey = keyof typeof ALL;
 
 export function t(locale: Locale, key: MessageKey, vars?: Record<string, string | number>): string {
-  let s: string = D[key][locale] ?? D[key].ru;
+  const entry = ALL[key] as Entry | undefined;
+  let s: string = entry?.[locale] ?? entry?.ru ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
   return s;
 }

@@ -23,7 +23,10 @@ npm run db:generate  # after editing src/db/schema.ts
 
 ## Where things are
 
-- Pages: `src/app/{family,workspace,centre,admin,guide,directory}`
+- Pages: `src/app/{family,workspace,centre,admin,guide,directory,community,wellbeing}`
+- Community rules (screening, contact masking, DM eligibility): `src/lib/community.ts` — documented in `docs/COMMUNITY.md`. Never show a DM to a moderator unless it was reported.
+- Milestones: `src/lib/badges.ts` — computed from logs, never stored, never compared between families.
+- Pyramid levels: `src/content/pyramid.ts`; every activity needs a `level` (no home activities for `reflexes`).
 - Mutations: `src/actions/*.ts`
 - AI: `src/ai/` (pipeline, guardrails, redaction, providers, features)
 - Metrics definitions: `src/lib/metrics.ts` (documented in `docs/VALIDATION.md`)

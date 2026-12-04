@@ -13,7 +13,8 @@
  *    (photos or drawings the family makes themselves).
  *  - Kazakh text was written by a non-native author and needs native review.
  */
-import type { Domain, Locale } from "@/db/schema";
+import type { Domain, Locale, PyramidLevelId } from "@/db/schema";
+import { MOVEMENT_ACTIVITIES } from "./activities-movement";
 
 export type L10n = Record<Locale, string>;
 
@@ -29,6 +30,8 @@ export interface ReviewRecord {
 export interface Activity {
   slug: string;
   domain: Domain;
+  /** Pyramid of Learning level (src/content/pyramid.ts). Chosen by the content reviewer. */
+  level: PyramidLevelId;
   /** Typical minutes per try. Kept short on purpose. */
   minutes: number;
   /** Lower-case retrieval keywords in any language. */
@@ -43,10 +46,11 @@ export interface Activity {
 
 const DRAFT: ReviewRecord = { status: "draft" };
 
-export const ACTIVITIES: Activity[] = [
+const CORE_ACTIVITIES: Activity[] = [
   {
     slug: "offer-two-choices",
     domain: "communication",
+    level: "cognition",
     minutes: 3,
     tags: ["choice", "request", "выбор", "просьба", "просить", "таңдау", "сұрау", "snack", "еда", "перекус", "тамақ", "жест", "gesture", "pointing"],
     title: { en: "Offer two choices", ru: "Предложите выбор из двух", kk: "Екі нәрсенің бірін таңдатыңыз" },
@@ -86,6 +90,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "pause-and-wait",
     domain: "communication",
+    level: "cognition",
     minutes: 5,
     tags: ["pause", "wait", "routine", "пауза", "ждать", "рутина", "күту", "initiate", "инициатива", "качели", "swing", "bubbles", "пузыри", "көпіршік"],
     title: { en: "Pause and wait", ru: "Пауза и ожидание", kk: "Кідіріп, күту" },
@@ -125,6 +130,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "copy-my-child",
     domain: "joint_attention",
+    level: "perceptual_motor",
     minutes: 5,
     tags: ["imitate", "copy", "подражание", "копировать", "еліктеу", "attention", "внимание", "назар", "play", "игра", "ойын", "follow lead"],
     title: { en: "Copy what your child does", ru: "Повторяйте за ребёнком", kk: "Баланың істегенін қайталаңыз" },
@@ -164,6 +170,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "roll-the-ball",
     domain: "play",
+    level: "perceptual_motor",
     minutes: 5,
     tags: ["turn taking", "ball", "очередь", "по очереди", "мяч", "кезек", "доп", "play", "игра", "взаимодействие", "interaction"],
     title: { en: "Roll the ball: my turn, your turn", ru: "Катаем мяч: я — ты", kk: "Доп домалату: мен — сен" },
@@ -203,6 +210,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "say-what-you-see",
     domain: "communication",
+    level: "perceptual_motor",
     minutes: 5,
     tags: ["comment", "label", "words", "комментировать", "называть", "слова", "речь", "атау", "сөз", "сөйлеу", "vocabulary", "словарь", "speech"],
     title: { en: "Say what your child sees", ru: "Называйте то, на что смотрит ребёнок", kk: "Бала қарап тұрған нәрсені атаңыз" },
@@ -242,6 +250,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "sing-and-stop",
     domain: "communication",
+    level: "perceptual_motor",
     minutes: 4,
     tags: ["song", "music", "песня", "музыка", "ән", "музыка", "fill in", "sound", "звук", "дыбыс", "vocal", "голос"],
     title: { en: "Sing and stop", ru: "Пойте и останавливайтесь", kk: "Ән айтып, тоқтаңыз" },
@@ -281,6 +290,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "look-at-a-book-together",
     domain: "joint_attention",
+    level: "perceptual_motor",
     minutes: 5,
     tags: ["book", "книга", "кітап", "point", "показывать", "көрсету", "attention", "внимание", "назар", "pictures", "картинки", "суреттер", "reading", "чтение"],
     title: { en: "Look at a book together", ru: "Рассматривайте книгу вместе", kk: "Кітапты бірге қараңыз" },
@@ -320,6 +330,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "picture-steps-for-a-routine",
     domain: "daily_living",
+    level: "cognition",
     minutes: 10,
     tags: ["visual", "schedule", "routine", "расписание", "визуальн", "картинки", "рутина", "кесте", "көрнекі", "утро", "morning", "таң", "sleep", "сон", "ұйқы", "transition", "переход"],
     title: { en: "Picture steps for one routine", ru: "Шаги в картинках для одной рутины", kk: "Бір күнделікті істің суретті қадамдары" },
@@ -359,6 +370,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "first-then",
     domain: "regulation",
+    level: "cognition",
     minutes: 3,
     tags: ["first then", "сначала потом", "алдымен содан кейін", "transition", "переход", "ауысу", "waiting", "ожидание", "predictable", "предсказуем", "protest", "протест"],
     title: { en: "First – then", ru: "Сначала – потом", kk: "Алдымен – содан кейін" },
@@ -398,6 +410,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "handwashing-last-step-first",
     domain: "daily_living",
+    level: "cognition",
     minutes: 4,
     tags: ["handwashing", "мыть руки", "қол жуу", "self care", "самообслуживание", "өзіне қызмет", "independence", "самостоятельность", "дербестік", "hygiene", "гигиена"],
     title: { en: "Handwashing: your child does the last step", ru: "Мытьё рук: последний шаг делает ребёнок", kk: "Қол жуу: соңғы қадамды бала жасайды" },
@@ -437,6 +450,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "getting-dressed-one-item",
     domain: "daily_living",
+    level: "cognition",
     minutes: 5,
     tags: ["dressing", "одеваться", "одежда", "киіну", "киім", "self care", "самообслуживание", "independence", "самостоятельность", "morning", "утро"],
     title: { en: "Getting dressed: one item on their own", ru: "Одевание: одна вещь самостоятельно", kk: "Киіну: бір киімді өзі киеді" },
@@ -476,6 +490,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "quiet-corner",
     domain: "regulation",
+    level: "sensorimotor",
     minutes: 10,
     tags: ["calm", "quiet", "спокойствие", "тихий уголок", "тыныш бұрыш", "overwhelm", "перегрузка", "sensory", "сенсорн", "meltdown", "истерика", "self regulation", "саморегуляция"],
     title: { en: "Set up a quiet corner together", ru: "Вместе обустройте тихий уголок", kk: "Тыныш бұрышты бірге жасаңыз" },
@@ -515,6 +530,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "movement-break",
     domain: "regulation",
+    level: "sensorimotor",
     minutes: 5,
     tags: ["movement", "движение", "қозғалыс", "jump", "прыжки", "секіру", "energy", "энергия", "break", "перерыв", "үзіліс", "sitting", "сидеть", "restless", "беспокойн"],
     title: { en: "A movement break before sitting", ru: "Двигательная пауза перед занятием сидя", kk: "Отырар алдындағы қозғалыс үзілісі" },
@@ -554,6 +570,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "sorting-by-colour",
     domain: "learning",
+    level: "cognition",
     minutes: 5,
     tags: ["sorting", "сортировка", "сұрыптау", "colour", "color", "цвет", "түс", "matching", "соотнесение", "сәйкестендіру", "table", "стол", "attention", "внимание"],
     title: { en: "Sort by colour", ru: "Сортируем по цвету", kk: "Түсі бойынша сұрыптау" },
@@ -593,6 +610,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "squeeze-and-roll-dough",
     domain: "motor",
+    level: "perceptual_motor",
     minutes: 8,
     tags: ["fine motor", "мелкая моторика", "ұсақ моторика", "hands", "руки", "қол", "dough", "тесто", "пластилин", "қамыр", "grip", "захват", "pencil", "карандаш"],
     title: { en: "Squeeze and roll dough", ru: "Мнём и катаем тесто", kk: "Қамырды илеп, домалату" },
@@ -632,6 +650,7 @@ export const ACTIVITIES: Activity[] = [
   {
     slug: "show-me-with-your-hand",
     domain: "communication",
+    level: "cognition",
     minutes: 4,
     tags: ["point", "gesture", "указательный жест", "показывать", "жест", "көрсету", "ым", "request", "просьба", "сұрау", "reach", "тянуться"],
     title: { en: "Show me with your hand", ru: "Покажи рукой", kk: "Қолыңмен көрсет" },
@@ -669,6 +688,8 @@ export const ACTIVITIES: Activity[] = [
     review: DRAFT,
   },
 ];
+
+export const ACTIVITIES: Activity[] = [...CORE_ACTIVITIES, ...MOVEMENT_ACTIVITIES];
 
 const bySlug = new Map(ACTIVITIES.map((a) => [a.slug, a]));
 

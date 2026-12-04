@@ -47,6 +47,14 @@ The per-child, three-tier funding of psychological-pedagogical support is the lo
 
 No third-party advertising or analytics (Apple Kids Category); Google Play Families Policy; honest privacy labels.
 
+## Community, private messages and wellbeing
+
+- **Public text is screened before it appears**: contacts masked; posts about unproven treatments, "cures", doses or risk of harm are held for a human moderator. Moderation decisions are audited.
+- **Private messages** are only between parents, start as a request, and can be declined, blocked or reported. Moderators see a conversation only after a participant reports it. Counsel to confirm notice wording and retention period for messages.
+- **Wellbeing check-ins** are visible only to the parent. A risk-of-harm note opens a safety incident with a redacted excerpt — this must be stated in the privacy notice.
+- **Specialist answers** in the community are general information, not a consultation; a psychologist answers only after register verification. Counsel to confirm this fits the Law on Psychological Activity.
+- No child photos, IIN or diagnoses in community profiles; anonymous posting hides the author from parents but not from moderators.
+
 ## Research
 
 No data sales, ever. Research contact is a separate consent; each study needs ethics approval and its own decision to take part.

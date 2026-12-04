@@ -5,6 +5,12 @@ import { activityLogs, planItems, plans, users } from "@/db/schema";
 import { logActivity } from "@/actions/family";
 import { getActivity } from "@/content/activities";
 import { HelpPanel, ReviewChip } from "@/components/bits";
+import { BadgeArt } from "@/components/badge-art";
+import { PyramidView } from "@/components/pyramid";
+import { wordForDay } from "@/content/daily-words";
+import { loadBadges } from "@/lib/family-data";
+import { setDailyWord } from "@/actions/wellbeing";
+import type { PyramidLevelId } from "@/db/schema";
 import { caregiverChild, requireViewer } from "@/lib/access";
 import { config } from "@/lib/config";
 import { fmtDate, translator, type MessageKey } from "@/lib/i18n";
@@ -73,9 +79,36 @@ export default async function FamilyWeek({
     return a && (!config.requireReviewedContent || a.review.status === "reviewed");
   });
 
+  const badges = await loadBadges(db, child.id);
+  const earned = badges.filter((b) => b.earned);
+  const nextUp = badges.find((b) => !b.earned);
+  const levelCounts: Partial<Record<PyramidLevelId, number>> = {};
+  for (const i of visible) {
+    const lv = getActivity(i.activitySlug)!.level;
+    levelCounts[lv] = (levelCounts[lv] ?? 0) + 1;
+  }
+
   return (
     <div className="stack-lg">
       {sp.help && <HelpPanel locale={locale} />}
+
+      {viewer.user.showDailyWord && (
+        <aside className="daily-word" aria-label={tr("dw.label")}>
+          <span className="label">{tr("dw.label")}</span>
+          <span>{wordForDay(locale)}</span>
+          <form action={setDailyWord} className="no-print">
+            <input type="hidden" name="on" value="0" />
+            <input type="hidden" name="back" value={`/family/${child.id}`} />
+            <button className="link-button" type="submit">{tr("dw.hide")}</button>
+          </form>
+        </aside>
+      )}
+
+      {sp.badge && (
+        <p className="note good" role="status">
+          <strong>{tr("badge.new")}</strong> {tr(`badge.${sp.badge}.title` as MessageKey)} — {tr(`badge.${sp.badge}.body` as MessageKey)}
+        </p>
+      )}
 
       <section className="stack">
         <div className="spread">
@@ -93,7 +126,7 @@ export default async function FamilyWeek({
         return (
           <article key={item.id} id={`item-${item.id}`} className="plan-card" aria-labelledby={`t-${item.id}`}>
             <div className="plan-card-head">
-              <span className="label">{tr(`domain.${a.domain}` as MessageKey)}</span>
+              <span className="label">{tr(`domain.${a.domain}` as MessageKey)} · {tr(`level.${a.level}` as MessageKey)}</span>
               <h3 id={`t-${item.id}`} className="plan-card-title">{a.title[locale]}</h3>
               <div className="plan-card-meta">
                 <div className="tally" aria-label={tr("family.done_week", { done, target: item.timesPerWeek })}>
@@ -140,6 +173,36 @@ export default async function FamilyWeek({
           </article>
         );
       })}
+
+      <section id="milestones" className="stack">
+        <div className="spread">
+          <h2>{tr("badge.title")}</h2>
+          <span className="small muted">{tr("badge.count", { n: earned.length, total: badges.length })}</span>
+        </div>
+        <p className="small muted">{tr("badge.lede")}</p>
+        <div className="badges">
+          {[...earned, ...(nextUp ? [nextUp] : [])].map((b) => (
+            <div key={b.id} className={`badge${b.earned ? "" : " locked"}${sp.badge === b.id ? " new" : ""}`}>
+              <BadgeArt id={b.id} earned={b.earned} />
+              <div>
+                <div className="badge-title">{tr(`badge.${b.id}.title` as MessageKey)}</div>
+                <div className="small muted">{b.earned ? fmtDate(locale, b.earnedAt, { day: "numeric", month: "short" }) : tr("badge.next")}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="form-actions">
+          <Link className="btn secondary" href={`/family/${child.id}/stickers`}>{tr("st.open", { name: child.displayName })}</Link>
+          <Link className="btn ghost" href="/wellbeing">{tr("wb.link")}</Link>
+        </div>
+      </section>
+
+      {visible.length > 0 && (
+        <section className="stack">
+          <h2>{tr("pyramid.where")}</h2>
+          <PyramidView locale={locale} counts={levelCounts} />
+        </section>
+      )}
 
       {recent.length > 0 && (
         <section className="stack">

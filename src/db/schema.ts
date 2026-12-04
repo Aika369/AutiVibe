@@ -44,6 +44,8 @@ export const users = pgTable(
       .notNull()
       .default("person_first"),
     platformRole: text("platform_role").$type<PlatformRole>().notNull().default("user"),
+    /** Show the daily word of support on the family page. */
+    showDailyWord: boolean("show_daily_word").notNull().default(true),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("users_email_uq").on(t.email), uniqueIndex("users_phone_uq").on(t.phone)],
@@ -222,6 +224,8 @@ export type Domain =
   | "motor"
   | "learning";
 
+export type PyramidLevelId = "reflexes" | "sensory" | "sensorimotor" | "perceptual_motor" | "cognition";
+
 export type GoalStatus = "active" | "achieved" | "paused";
 
 export const goals = pgTable(
@@ -231,6 +235,8 @@ export const goals = pgTable(
     childId: text("child_id").notNull().references(() => children.id),
     createdBy: text("created_by").notNull().references(() => users.id),
     domain: text("domain").$type<Domain>().notNull(),
+    /** Level of the Pyramid of Learning the specialist places this goal at (optional). */
+    pyramidLevel: text("pyramid_level").$type<PyramidLevelId>(),
     title: text("title").notNull(),
     /** What "it is working" looks like, in the specialist's own words. */
     successLooksLike: text("success_looks_like"),
@@ -433,3 +439,142 @@ export const sessions = pgTable("sessions", {
   expiresAt: ts("expires_at").notNull(),
   createdAt: createdAt(),
 });
+
+/* ───────────────────────────── Community ──────────────────────────────── */
+/*
+ * Parents' community: groups by topic, child age and city; posts, questions
+ * and stories; comments; private messages between parents.
+ * Moderation rules live in src/lib/community.ts and docs/COMMUNITY.md.
+ * Children are never the subject of a profile; posts are text only.
+ */
+
+export type MentorStatus = "none" | "pending" | "approved" | "declined";
+
+export const communityProfiles = pgTable("community_profiles", {
+  userId: text("user_id").primaryKey().references(() => users.id),
+  /** Shown publicly. May be a pseudonym. */
+  displayName: text("display_name").notNull(),
+  city: text("city"),
+  bio: text("bio"),
+  acceptsMessages: boolean("accepts_messages").notNull().default(true),
+  mentorStatus: text("mentor_status").$type<MentorStatus>().notNull().default("none"),
+  mentorNote: text("mentor_note"),
+  status: text("status").$type<"active" | "suspended">().notNull().default("active"),
+  rulesAcceptedAt: ts("rules_accepted_at").notNull(),
+  createdAt: createdAt(),
+});
+
+export type PostKind = "post" | "question" | "story";
+export type ModerationStatus = "published" | "held" | "removed";
+
+export const communityPosts = pgTable(
+  "community_posts",
+  {
+    id: text("id").primaryKey(),
+    groupSlug: text("group_slug").notNull(),
+    authorId: text("author_id").notNull().references(() => users.id),
+    kind: text("kind").$type<PostKind>().notNull().default("post"),
+    /** Shown as "a parent"; moderators still see the author. */
+    anonymous: boolean("anonymous").notNull().default(false),
+    title: text("title").notNull(),
+    body: text("body").notNull(),
+    tags: jsonb("tags").$type<string[]>().notNull().default([]),
+    status: text("status").$type<ModerationStatus>().notNull().default("published"),
+    heldReason: text("held_reason"),
+    createdAt: createdAt(),
+    lastActivityAt: ts("last_activity_at").notNull().defaultNow(),
+  },
+  (t) => [index("posts_group_idx").on(t.groupSlug, t.lastActivityAt), index("posts_status_idx").on(t.status)],
+);
+
+export const communityComments = pgTable(
+  "community_comments",
+  {
+    id: text("id").primaryKey(),
+    postId: text("post_id").notNull().references(() => communityPosts.id),
+    authorId: text("author_id").notNull().references(() => users.id),
+    body: text("body").notNull(),
+    status: text("status").$type<ModerationStatus>().notNull().default("published"),
+    heldReason: text("held_reason"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("comments_post_idx").on(t.postId, t.createdAt)],
+);
+
+export const communityThanks = pgTable(
+  "community_thanks",
+  {
+    targetType: text("target_type").$type<"post" | "comment">().notNull(),
+    targetId: text("target_id").notNull(),
+    userId: text("user_id").notNull().references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("thanks_uq").on(t.targetType, t.targetId, t.userId)],
+);
+
+export type ReportTarget = "post" | "comment" | "conversation" | "user";
+
+export const communityReports = pgTable(
+  "community_reports",
+  {
+    id: text("id").primaryKey(),
+    targetType: text("target_type").$type<ReportTarget>().notNull(),
+    targetId: text("target_id").notNull(),
+    reporterId: text("reporter_id").notNull().references(() => users.id),
+    reason: text("reason").notNull(),
+    details: text("details"),
+    status: text("status").$type<"open" | "resolved">().notNull().default("open"),
+    resolution: text("resolution"),
+    resolvedBy: text("resolved_by").references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reports_status_idx").on(t.status, t.createdAt)],
+);
+
+export type ConversationStatus = "requested" | "accepted" | "declined" | "blocked";
+
+/** A private conversation between two parents. Starts as a request the other person must accept. */
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: text("id").primaryKey(),
+    /** The two participants, stored in sorted order so a pair has one row. */
+    userA: text("user_a").notNull().references(() => users.id),
+    userB: text("user_b").notNull().references(() => users.id),
+    requestedBy: text("requested_by").notNull().references(() => users.id),
+    status: text("status").$type<ConversationStatus>().notNull().default("requested"),
+    blockedBy: text("blocked_by").references(() => users.id),
+    createdAt: createdAt(),
+    lastMessageAt: ts("last_message_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("conversations_pair_uq").on(t.userA, t.userB)],
+);
+
+export const directMessages = pgTable(
+  "direct_messages",
+  {
+    id: text("id").primaryKey(),
+    conversationId: text("conversation_id").notNull().references(() => conversations.id),
+    senderId: text("sender_id").notNull().references(() => users.id),
+    body: text("body").notNull(),
+    createdAt: createdAt(),
+    readAt: ts("read_at"),
+  },
+  (t) => [index("dm_conversation_idx").on(t.conversationId, t.createdAt)],
+);
+
+/* ───────────────────────────── Parent wellbeing ───────────────────────── */
+
+/** Private to the parent. Not visible to specialists, the centre or other parents. */
+export const wellbeingCheckins = pgTable(
+  "wellbeing_checkins",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id),
+    /** 1 = very hard … 5 = very good */
+    score: integer("score").notNull(),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("wellbeing_user_idx").on(t.userId, t.createdAt)],
+);
